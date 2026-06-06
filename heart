@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Cloud Heart Canvas - KRYSTAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #020005;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: Georgia, serif;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Handle full-screen sizing
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Core Parameters
+        const totalWords = 450; // Total number of "I love you" particles swirling on screen
+        const heartScale = 18;  // Adjusts the overall size of the heart shape
+        const textParticles = [];
+
+        // Mathematical Formula to check if coordinates fall within a solid heart shape
+        function isInsideHeart(x, y, centerX, centerY) {
+            // Translate pixel space to algebraic graph units
+            const nx = (x - centerX) / heartScale;
+            const ny = -(y - centerY) / heartScale; // Invert Y because canvas coordinates run downward
+            
+            // Standard filled heart equation formula
+            const formula = Math.pow(Math.pow(nx, 2) + Math.pow(ny, 2) - 13, 3) - Math.pow(nx, 2) * Math.pow(ny, 3);
+            return formula <= 0;
+        }
+
+        // Particle Class to track position, alpha (opacity), and twinkle speed for each word
+        class TextParticle {
+            constructor(centerX, centerY) {
+                this.centerX = centerX;
+                this.centerY = centerY;
+                this.reset();
+                // Randomize starting opacity so they don't blink in unison
+                this.alpha = Math.random(); 
+            }
+
+            reset() {
+                // Keep hunting for a random screen coordinate until one hits inside the heart boundary
+                let validPoint = false;
+                while (!validPoint) {
+                    // Confining random selection to a bounding area around the center for performance
+                    this.x = (Math.random() - 0.5) * 650 + this.centerX;
+                    this.y = (Math.random() - 0.5) * 650 + this.centerY;
+
+                    // Exclude a central rectangular strip where the name KRYSTAL sits
+                    const distanceX = Math.abs(this.x - this.centerX);
+                    const distanceY = Math.abs(this.y - this.centerY);
+                    
+                    if (isInsideHeart(this.x, this.y, this.centerX, this.centerY)) {
+                        if (!(distanceX < 30 && distanceY
